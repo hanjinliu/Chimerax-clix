@@ -99,12 +99,12 @@ class BidirectionalIterator:
     def next(self) -> str | None:
         cur_index = self._index
         self._index = min(self._index + 1, len(self._data) - 1)
-        if cur_index < len(self._data) - 1:
+        if cur_index < len(self._data) - 1 and len(self._data) > 0:
             return self._data[cur_index + 1]
         return None
     
     def prev(self) -> str | None:
-        if self._index == 0:
+        if self._index == 0 or len(self._data) == 0:
             return None
         cur_index = self._index
         self._index = max(self._index - 1, 0)

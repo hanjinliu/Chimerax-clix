@@ -45,6 +45,7 @@ LOGGER = logging.getLogger(__name__)
 class QCommandLineEdit(QCommandLineEditBase):
     def __init__(self, commands: dict[str, WordInfo], session, preference: Preference):
         super().__init__(commands)
+        self.setStyleSheet("QCommandLineEdit { placeholder-text-color: rgba(180, 180, 180, 150); } ")
         self.setPlaceholderText(HINTS.get_primary_hint())
         self._list_widgets: dict[Mode, QSelectablePopup] = {
             Mode.CLI: QCompletionPopup(self),
