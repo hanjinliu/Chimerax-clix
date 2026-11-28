@@ -82,11 +82,23 @@ def resolve_cmd_desc(winfo: WordInfo, command_name: str) -> CmdDesc | None:
     if not hasattr(winfo.cmd_desc, "function"):
         if command_name in _ALWAYS_DEFERRED:
             return None
-        winfo.cmd_desc.proxy()
-    if not hasattr(winfo.cmd_desc, "function"):
+        try:
+            if hasattr(winfo, "lazy_register"):
+                winfo.lazy_register(command_name)
+            else:
+                winfo.cmd_desc.proxy()
+                if not hasattr(winfo.cmd_desc, "function"):
+                    winfo.cmd_desc = None  # prevent reuse
+        except Exception:
+            _ALWAYS_DEFERRED.add(command_name)
+            return None
+
+    if winfo.cmd_desc is None or not hasattr(winfo.cmd_desc, "function"):
         _ALWAYS_DEFERRED.add(command_name)
         return None
     return winfo.cmd_desc
+
+
 
 class Mode(Enum):
     CLI = "cli"
